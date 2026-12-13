@@ -44,13 +44,13 @@ exports.send = function (notification) {
     checkRequired(notification, 'receiverKey');
 
     var pushBean = __.newBean('com.enonic.lib.notifications.PushBean');
-    pushBean.publicKey = notification.publicKey;
-    pushBean.privateKey = notification.privateKey;
-    pushBean.endpoint = notification.endpoint;
-    pushBean.auth = notification.auth;
-    pushBean.receiverKey = notification.receiverKey;
-    pushBean.payload = payload;
-    pushBean.subject = __.nullOrValue(notification.subject);
+    pushBean.setPublicKey(notification.publicKey);
+    pushBean.setPrivateKey(notification.privateKey);
+    pushBean.setEndpoint(notification.endpoint);
+    pushBean.setAuth(notification.auth);
+    pushBean.setReceiverKey(notification.receiverKey);
+    pushBean.setPayload(payload);
+    pushBean.setSubject(__.nullOrValue(notification.subject));
 
     return __.toNativeObject(pushBean.send());
 };
@@ -83,15 +83,15 @@ exports.sendAsync = function (notification) {
     checkRequired(notification, 'receiverKey');
 
     var pushBean = __.newBean('com.enonic.lib.notifications.PushBean');
-    pushBean.publicKey = notification.publicKey;
-    pushBean.privateKey = notification.privateKey;
-    pushBean.endpoint = notification.endpoint;
-    pushBean.auth = notification.auth;
-    pushBean.receiverKey = notification.receiverKey;
-    pushBean.payload = payload;
-    pushBean.subject = __.nullOrValue(notification.subject);
-    pushBean.success = __.nullOrValue(notification.success);
-    pushBean.error = __.nullOrValue(notification.error);
+    pushBean.setPublicKey(notification.publicKey);
+    pushBean.setPrivateKey(notification.privateKey);
+    pushBean.setEndpoint(notification.endpoint);
+    pushBean.setAuth(notification.auth);
+    pushBean.setReceiverKey(notification.receiverKey);
+    pushBean.setPayload(payload);
+    pushBean.setSubject(__.nullOrValue(notification.subject));
+    pushBean.setSuccess(__.nullOrValue(notification.success));
+    pushBean.setError(__.nullOrValue(notification.error));
 
     return __.toNativeObject(pushBean.sendAsync());
 };
