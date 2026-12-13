@@ -1,6 +1,7 @@
 package com.enonic.lib.notifications;
 
 import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -109,8 +110,8 @@ public class NotificationAsyncTest
         final Recorder recorder = sendAsyncAsCaller( "sendAsyncFailingSuccessCallback", endpoint() );
 
         recorder.awaitCalls( 1 );
-        // give a wrongly triggered error callback the chance to show up
-        Thread.sleep( 500 );
+        // the send worker has finished: a wrongly triggered error callback would have been recorded
+        recorder.awaitWorker();
         assertEquals( List.of( "success:201" ), recorder.calls );
     }
 
@@ -122,8 +123,11 @@ public class NotificationAsyncTest
 
         volatile Object callerAttribute;
 
+        private volatile Thread worker;
+
         public void record( final String outcome, final Number status )
         {
+            worker = Thread.currentThread();
             callerAttribute = ContextAccessor.current().getAttribute( "caller" );
             calls.add( outcome + ":" + status.intValue() );
             called.countDown();
@@ -134,6 +138,12 @@ public class NotificationAsyncTest
         {
             assertTrue( called.await( 30, TimeUnit.SECONDS ), "callback was not invoked" );
             assertTrue( calls.size() >= count );
+        }
+
+        void awaitWorker()
+            throws InterruptedException
+        {
+            assertTrue( worker.join( Duration.ofSeconds( 30 ) ), "send worker did not finish" );
         }
     }
 }

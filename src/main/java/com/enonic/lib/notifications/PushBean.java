@@ -1,6 +1,7 @@
 package com.enonic.lib.notifications;
 
 import java.io.IOException;
+import java.net.URI;
 import java.security.GeneralSecurityException;
 import java.security.Security;
 import java.util.concurrent.ExecutionException;
@@ -20,6 +21,7 @@ import nl.martijndwars.webpush.Utils;
 
 import com.enonic.xp.context.Context;
 import com.enonic.xp.context.ContextAccessor;
+import com.enonic.xp.context.ContextBuilder;
 
 public final class PushBean
 {
@@ -64,10 +66,12 @@ public final class PushBean
      * they can act on the outcome — e.g. remove an expired subscription on 404/410. On GraalJS a
      * script context admits one thread at a time: XP makes a callback wait until the context is
      * idle, so callbacks run after the calling script has finished and must not be awaited from it.
+     * On Nashorn a callback can run at any time, even before the calling script continues.
      */
     public void sendAsync()
     {
-        final Context callerContext = ContextAccessor.current();
+        // a snapshot: the caller's identity, repository and branch, without sharing its mutable local scope
+        final Context callerContext = ContextBuilder.copyOf( ContextAccessor.current() ).build();
         Thread.startVirtualThread( () -> callerContext.runWith( this::doSendAsync ) );
     }
 
@@ -89,7 +93,7 @@ public final class PushBean
         final int status = httpResponse.getStatusLine().getStatusCode();
         if ( ( status < 200 || status >= 300 ) && LOG.isDebugEnabled() )
         {
-            LOG.debug( "Web push rejected: status={} endpoint={} body={}", status, endpoint, readBody( httpResponse ) );
+            LOG.debug( "Web push rejected: status={} host={} body={}", status, endpointHost(), readBody( httpResponse ) );
         }
         return status;
     }
@@ -115,7 +119,8 @@ public final class PushBean
         }
         catch ( final Throwable t )
         {
-            LOG.debug( "Web push failed: endpoint={}", endpoint, t );
+            // the exception message can repeat the endpoint URL, which carries the subscription token
+            LOG.debug( "Web push failed: host={} error={}", endpointHost(), t.getClass().getName() );
             status = 0;
         }
 
@@ -129,8 +134,23 @@ public final class PushBean
             catch ( final RuntimeException e )
             {
                 // a failing success callback must not be reported to the error callback as a failed send
-                LOG.warn( "Push notification callback failed: endpoint={}", endpoint, e );
+                LOG.warn( "Push notification callback failed: host={}", endpointHost(), e );
             }
+        }
+    }
+
+    /**
+     * The push service host, for logs: the endpoint URL itself identifies the subscription and must not be logged.
+     */
+    private String endpointHost()
+    {
+        try
+        {
+            return URI.create( endpoint ).getHost();
+        }
+        catch ( final RuntimeException e )
+        {
+            return null;
         }
     }
 

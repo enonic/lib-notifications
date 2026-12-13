@@ -59,8 +59,9 @@ exports.send = function (notification) {
  * Send a push notification to a client. The notification will be sent asynchronously.
  * This function returns immediately.
  *
- * The callbacks run on a background thread in the caller's context (user, repository, branch),
- * after the calling script has finished. Do not wait for them from the calling script, and do not
+ * The callbacks run on a background thread in the caller's context (user, repository, branch).
+ * With GraalJS they run after the calling script has finished; with Nashorn they can run at any
+ * time, even before the code after sendAsync. Do not assume either order. Do not wait for them from the calling script, and do not
  * rely on them in tasks.
  *
  * @param {object} notification JSON with the parameters.

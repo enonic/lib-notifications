@@ -141,8 +141,9 @@ The result of the notification can be obtained by passing a callback function in
 The callbacks run in the caller's context (user, repository and branch), so they can act on the outcome — for example
 remove an expired subscription when the push service answers `404` or `410`.
 
-NOTE: The callbacks run on a background thread, after the calling script has finished: a script context is used by one
-thread at a time. Do not wait for them from the calling script (it would never finish), and do not rely on them in
+NOTE: The callbacks run on a background thread. With the GraalJS engine they run after the calling script has finished,
+because a script context is used by one thread at a time; with Nashorn they can run at any time, even before the code
+after `sendAsync` does. Do not assume either order. Do not wait for them from the calling script (it would never finish), and do not rely on them in
 tasks — a task's script context is closed when the task ends. Use `send` where the result is needed in place.
 
 *Parameters*
