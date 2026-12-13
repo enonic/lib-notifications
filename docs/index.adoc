@@ -138,6 +138,13 @@ Send a push notification to a client. The notification will be sent **asynchrono
 This function returns immediately to the caller, while the sending is executed in the background. +
 The result of the notification can be obtained by passing a callback function in the _error_ or _success_ parameters.
 
+The callbacks run in the caller's context (user, repository and branch), so they can act on the outcome — for example
+remove an expired subscription when the push service answers `404` or `410`.
+
+NOTE: The callbacks run on a background thread, after the calling script has finished: a script context is used by one
+thread at a time. Do not wait for them from the calling script (it would never finish), and do not rely on them in
+tasks — a task's script context is closed when the task ends. Use `send` where the result is needed in place.
+
 *Parameters*
 
 The request function takes a parameter object with options. +
@@ -152,7 +159,7 @@ All the parameters are mandatory except `payload`, `subject`, `success` and `err
 ** `*payload*` (_string_|_object_) Message payload to send. Either a string or an object that will be serialized as JSON.
 ** `*subject*` (_string_) _Optional._ VAPID `sub` claim — a `mailto:` or `https:` contact URI identifying the sender to the push service.
 ** `*success*` (_function_) A function to be called if the sending succeeds. The function gets passed the status from the HTTP request made.
-** `*error*` (_function_) A function to be called if the sending fails.
+** `*error*` (_function_) A function to be called if the sending fails. The function gets passed the status from the HTTP request made, or `0` if the request could not be made.
 
 == Examples
 

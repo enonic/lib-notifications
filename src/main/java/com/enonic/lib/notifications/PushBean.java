@@ -18,6 +18,9 @@ import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
 import nl.martijndwars.webpush.Utils;
 
+import com.enonic.xp.context.Context;
+import com.enonic.xp.context.ContextAccessor;
+
 public final class PushBean
 {
     private static final Logger LOG = LoggerFactory.getLogger( PushBean.class );
@@ -54,9 +57,18 @@ public final class PushBean
         return doSend();
     }
 
+    /**
+     * Sends in the background and reports the outcome to the success or error callback.
+     * <p>
+     * The callbacks run in the caller's XP context (user, repository, branch), like lib-cron jobs, so
+     * they can act on the outcome — e.g. remove an expired subscription on 404/410. On GraalJS a
+     * script context admits one thread at a time: XP makes a callback wait until the context is
+     * idle, so callbacks run after the calling script has finished and must not be awaited from it.
+     */
     public void sendAsync()
     {
-        Thread.startVirtualThread( this::doSendAsync );
+        final Context callerContext = ContextAccessor.current();
+        Thread.startVirtualThread( () -> callerContext.runWith( this::doSendAsync ) );
     }
 
     private int doSend()
@@ -96,23 +108,28 @@ public final class PushBean
 
     private void doSendAsync()
     {
+        int status;
         try
         {
-            final int status = doSend();
-            if ( success != null && ( status >= 200 && status < 300 ) )
-            {
-                success.accept( status );
-            }
-            else if ( error != null && ( status < 200 || status >= 300 ) )
-            {
-                error.accept( status );
-            }
+            status = doSend();
         }
-        catch ( Throwable t )
+        catch ( final Throwable t )
         {
-            if ( error != null )
+            LOG.debug( "Web push failed: endpoint={}", endpoint, t );
+            status = 0;
+        }
+
+        final Consumer<Integer> callback = status >= 200 && status < 300 ? success : error;
+        if ( callback != null )
+        {
+            try
             {
-                error.accept( 0 );
+                callback.accept( status );
+            }
+            catch ( final RuntimeException e )
+            {
+                // a failing success callback must not be reported to the error callback as a failed send
+                LOG.warn( "Push notification callback failed: endpoint={}", endpoint, e );
             }
         }
     }

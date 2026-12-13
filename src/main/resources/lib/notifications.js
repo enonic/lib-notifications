@@ -59,6 +59,10 @@ exports.send = function (notification) {
  * Send a push notification to a client. The notification will be sent asynchronously.
  * This function returns immediately.
  *
+ * The callbacks run on a background thread in the caller's context (user, repository, branch),
+ * after the calling script has finished. Do not wait for them from the calling script, and do not
+ * rely on them in tasks.
+ *
  * @param {object} notification JSON with the parameters.
  * @param {string} notification.publicKey VAPID public key.
  * @param {string} notification.privateKey VAPID private key.
@@ -68,7 +72,7 @@ exports.send = function (notification) {
  * @param {string|object} [notification.payload] Message payload to send.
  * @param {string} [notification.subject] Optional VAPID "sub" claim — a mailto: or https: contact URI.
  * @param {function} notification.success A function to be called if the sending succeeds. The function gets passed the status from the HTTP request made.
- * @param {function} notification.error A function to be called if the sending fails.
+ * @param {function} notification.error A function to be called if the sending fails. The function gets passed the status from the HTTP request made, or 0 if the request could not be made.
  */
 exports.sendAsync = function (notification) {
     var payload = notification.payload == null ? '' : notification.payload;
