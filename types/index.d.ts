@@ -38,6 +38,11 @@ declare module "/lib/notifications" {
 
     /**
      * Parameters for `sendAsync`. Adds optional callbacks reporting the outcome.
+     *
+     * The callbacks run on a background thread in the caller's context (user, repository, branch).
+     * With GraalJS they run after the calling script has finished; with Nashorn they can run at any
+     * time, even before the code after `sendAsync`. Do not assume either order. Do not wait for them from the calling script, and do
+     * not rely on them in tasks.
      */
     export interface AsyncNotificationParams extends NotificationParams {
         /** Called with the HTTP status code when the push succeeds (2xx). */
