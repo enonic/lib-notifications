@@ -489,7 +489,7 @@ Versions 3.x target XP 8+.
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-groovy" data-lang="groovy">dependencies {
-  include 'com.enonic.lib:lib-notifications:3.0.2'
+  include 'com.enonic.lib:lib-notifications:3.1.0'
 }</code></pre>
 </div>
 </div>
@@ -732,6 +732,25 @@ This function returns immediately to the caller, while the sending is executed i
 The result of the notification can be obtained by passing a callback function in the <em>error</em> or <em>success</em> parameters.</p>
 </div>
 <div class="paragraph">
+<p>The callbacks run in the caller&#8217;s context (user, repository and branch), so they can act on the outcome — for example
+remove an expired subscription when the push service answers <code>404</code> or <code>410</code>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The callbacks run on a background thread. With the GraalJS engine they run after the calling script has finished,
+because a script context is used by one thread at a time; with Nashorn they can run at any time, even before the code
+after <code>sendAsync</code> does. Do not assume either order. Do not wait for them from the calling script (it would never finish), and do not rely on them in
+tasks — a task&#8217;s script context is closed when the task ends. Use <code>send</code> where the result is needed in place.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
 <p><strong>Parameters</strong></p>
 </div>
 <div class="paragraph">
@@ -769,7 +788,7 @@ All the parameters are mandatory except <code>payload</code>, <code>subject</cod
 <p><code><strong>success</strong></code> (<em>function</em>) A function to be called if the sending succeeds. The function gets passed the status from the HTTP request made.</p>
 </li>
 <li>
-<p><code><strong>error</strong></code> (<em>function</em>) A function to be called if the sending fails.</p>
+<p><code><strong>error</strong></code> (<em>function</em>) A function to be called if the sending fails. The function gets passed the status from the HTTP request made, or <code>0</code> if the request could not be made.</p>
 </li>
 </ul>
 </div>
@@ -859,7 +878,7 @@ notifications.sendAsync({
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-14 08:05:25 UTC
+Last updated 2026-12-14 08:15:56 UTC
 </div>
 </div>
 </body>
