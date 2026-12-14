@@ -10,6 +10,10 @@ This library allows sending https://datatracker.ietf.org/wg/webpush/documents/[P
 |XP Version
 |Dependency
 
+|3.1.0
+|8.1.1
+|com.enonic.lib:lib-notifications:3.1.0
+
 |2.0.0
 |7.x
 |com.enonic.lib:lib-notifications:2.0.0
