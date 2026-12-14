@@ -6,6 +6,10 @@ plugins {
     id 'com.enonic.defaults' version '2.1.7'
 }
 
+xp {
+    scriptEngines = ['Nashorn', 'GraalJS']
+}
+
 repositories {
     mavenCentral()
     xp.enonicRepo()
@@ -20,6 +24,8 @@ dependencies {
 
     testImplementation "com.enonic.xp:testing:${xpVersion}"
     testImplementation libs.bcprov.jdk15on
+    testImplementation platform( libs.junit.bom )
+    testImplementation 'org.junit.jupiter:junit-jupiter-api'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

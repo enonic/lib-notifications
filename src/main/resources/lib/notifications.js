@@ -44,13 +44,13 @@ exports.send = function (notification) {
     checkRequired(notification, 'receiverKey');
 
     var pushBean = __.newBean('com.enonic.lib.notifications.PushBean');
-    pushBean.publicKey = notification.publicKey;
-    pushBean.privateKey = notification.privateKey;
-    pushBean.endpoint = notification.endpoint;
-    pushBean.auth = notification.auth;
-    pushBean.receiverKey = notification.receiverKey;
-    pushBean.payload = payload;
-    pushBean.subject = __.nullOrValue(notification.subject);
+    pushBean.setPublicKey(notification.publicKey);
+    pushBean.setPrivateKey(notification.privateKey);
+    pushBean.setEndpoint(notification.endpoint);
+    pushBean.setAuth(notification.auth);
+    pushBean.setReceiverKey(notification.receiverKey);
+    pushBean.setPayload(payload);
+    pushBean.setSubject(__.nullOrValue(notification.subject));
 
     return __.toNativeObject(pushBean.send());
 };
@@ -58,6 +58,11 @@ exports.send = function (notification) {
 /**
  * Send a push notification to a client. The notification will be sent asynchronously.
  * This function returns immediately.
+ *
+ * The callbacks run on a background thread in the caller's context (user, repository, branch).
+ * With GraalJS they run after the calling script has finished; with Nashorn they can run at any
+ * time, even before the code after sendAsync. Do not assume either order. Do not wait for them from the calling script, and do not
+ * rely on them in tasks.
  *
  * @param {object} notification JSON with the parameters.
  * @param {string} notification.publicKey VAPID public key.
@@ -68,7 +73,7 @@ exports.send = function (notification) {
  * @param {string|object} [notification.payload] Message payload to send.
  * @param {string} [notification.subject] Optional VAPID "sub" claim — a mailto: or https: contact URI.
  * @param {function} notification.success A function to be called if the sending succeeds. The function gets passed the status from the HTTP request made.
- * @param {function} notification.error A function to be called if the sending fails.
+ * @param {function} notification.error A function to be called if the sending fails. The function gets passed the status from the HTTP request made, or 0 if the request could not be made.
  */
 exports.sendAsync = function (notification) {
     var payload = notification.payload == null ? '' : notification.payload;
@@ -83,15 +88,15 @@ exports.sendAsync = function (notification) {
     checkRequired(notification, 'receiverKey');
 
     var pushBean = __.newBean('com.enonic.lib.notifications.PushBean');
-    pushBean.publicKey = notification.publicKey;
-    pushBean.privateKey = notification.privateKey;
-    pushBean.endpoint = notification.endpoint;
-    pushBean.auth = notification.auth;
-    pushBean.receiverKey = notification.receiverKey;
-    pushBean.payload = payload;
-    pushBean.subject = __.nullOrValue(notification.subject);
-    pushBean.success = __.nullOrValue(notification.success);
-    pushBean.error = __.nullOrValue(notification.error);
+    pushBean.setPublicKey(notification.publicKey);
+    pushBean.setPrivateKey(notification.privateKey);
+    pushBean.setEndpoint(notification.endpoint);
+    pushBean.setAuth(notification.auth);
+    pushBean.setReceiverKey(notification.receiverKey);
+    pushBean.setPayload(payload);
+    pushBean.setSubject(__.nullOrValue(notification.subject));
+    pushBean.setSuccess(__.nullOrValue(notification.success));
+    pushBean.setError(__.nullOrValue(notification.error));
 
     return __.toNativeObject(pushBean.sendAsync());
 };
